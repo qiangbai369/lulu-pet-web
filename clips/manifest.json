@@ -1,0 +1,72 @@
+{
+  "idle": {
+    "frames": 36,
+    "cols": 8,
+    "cell": 220,
+    "fps": 12,
+    "url": "./clips/idle.webp"
+  },
+  "happy": {
+    "frames": 36,
+    "cols": 8,
+    "cell": 220,
+    "fps": 12,
+    "url": "./clips/happy.webp"
+  },
+  "surprised": {
+    "frames": 36,
+    "cols": 8,
+    "cell": 220,
+    "fps": 12,
+    "url": "./clips/surprised.webp"
+  },
+  "sleepy": {
+    "frames": 36,
+    "cols": 8,
+    "cell": 220,
+    "fps": 12,
+    "url": "./clips/sleepy.webp"
+  },
+  "walk": {
+    "frames": 15,
+    "cols": 8,
+    "cell": 220,
+    "fps": 12,
+    "url": "./clips/walk.webp"
+  },
+  "turn": {
+    "frames": 36,
+    "cols": 8,
+    "cell": 220,
+    "fps": 12,
+    "url": "./clips/turn.webp"
+  },
+  "angry": {
+    "frames": 40,
+    "cols": 8,
+    "cell": 220,
+    "fps": 12,
+    "url": "./clips/angry.webp"
+  },
+  "cry": {
+    "frames": 40,
+    "cols": 8,
+    "cell": 220,
+    "fps": 12,
+    "url": "./clips/cry.webp"
+  },
+  "love": {
+    "frames": 39,
+    "cols": 8,
+    "cell": 220,
+    "fps": 12,
+    "url": "./clips/love.webp"
+  },
+  "walk_left": {
+    "frames": 36,
+    "cols": 8,
+    "cell": 220,
+    "fps": 12,
+    "url": "./clips/walk_left.webp"
+  }
+}

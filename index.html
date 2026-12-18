@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="噜噜妹" />
+  <meta name="theme-color" content="#FFF6EC" id="metaTheme" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>噜噜妹 · 媛媛专属</title>
+  <style>
+    :root {
+      --bg-a: #FFF8F0;
+      --bg-b: #FDEBD8;
+      --card: rgba(255, 255, 255, 0.78);
+      --card-border: rgba(235, 198, 166, 0.42);
+      --text: #4A3528;
+      --sub: #9B7B66;
+      --pill-bg: rgba(255, 255, 255, 0.86);
+      --pill-active: #FF9A62;
+      --pill-active-text: #FFFFFF;
+      --bubble-bg: rgba(255, 253, 249, 0.96);
+      --bubble-border: rgba(244, 192, 152, 0.55);
+      --bubble-shadow: 0 8px 24px rgba(130, 82, 48, 0.14);
+    }
+    body.theme-pink {
+      --bg-a: #FFF5F8;
+      --bg-b: #FCE2EC;
+      --card: rgba(255, 255, 255, 0.78);
+      --card-border: rgba(238, 178, 200, 0.45);
+      --text: #4F2D3B;
+      --sub: #A06D82;
+      --pill-active: #F2789F;
+      --bubble-border: rgba(242, 156, 186, 0.55);
+      --bubble-shadow: 0 8px 24px rgba(155, 62, 98, 0.14);
+    }
+    body.theme-night {
+      --bg-a: #1A1F2E;
+      --bg-b: #101420;
+      --card: rgba(34, 41, 60, 0.76);
+      --card-border: rgba(255, 255, 255, 0.12);
+      --text: #F5EFEA;
+      --sub: #A9B1C6;
+      --pill-bg: rgba(45, 54, 78, 0.85);
+      --pill-active: #FF9A62;
+      --bubble-bg: rgba(36, 43, 62, 0.95);
+      --bubble-border: rgba(255, 184, 134, 0.35);
+      --bubble-shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(168deg, var(--bg-a) 0%, var(--bg-b) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", sans-serif;
+      touch-action: none;
+    }
+
+    #stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    #c {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* Top minimal header */
+    .topbar {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 12px) + 10px);
+      left: 16px;
+      right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 15;
+    }
+    .brand {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    .brand .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #FF9A62;
+      box-shadow: 0 0 0 3px rgba(255, 154, 98, 0.22);
+    }
+    .top-actions {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--text);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      transition: transform 0.14s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+
+    /* Speech bubble — auto-wrapping, grows upward, never clips text */
+    #toast {
+      position: fixed;
+      left: 50%;
+      top: 40%;
+      transform: translate(-50%, -100%) scale(0.92);
+      width: max-content;
+      max-width: min(272px, calc(100vw - 32px));
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: var(--bubble-bg);
+      border: 1.2px solid var(--bubble-border);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 500;
+      line-height: 1.48;
+      text-align: center;
+      white-space: normal;
+      word-break: break-word;
+      box-shadow: var(--bubble-shadow);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 20;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translate(-50%, -100%) scale(1);
+    }
+    #toast::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -6px;
+      width: 11px;
+      height: 11px;
+      background: var(--bubble-bg);
+      border-right: 1.2px solid var(--bubble-border);
+      border-bottom: 1.2px solid var(--bubble-border);
+      transform: translateX(-50%) rotate(45deg);
+    }
+
+    /* Typing bar (optional pop-up so iPhone can enjoy keyboard compliments too!) */
+    #typeBar {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: calc(env(safe-area-inset-bottom, 12px) + 84px);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 18px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      z-index: 25;
+    }
+    #typeBar.open { display: flex; }
+    #typeInput {
+      flex: 1;
+      border: none;
+      outline: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      padding: 4px 6px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    #typeInput::placeholder { color: var(--sub); }
+    #typeClose {
+      border: none;
+      background: rgba(255, 154, 98, 0.16);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    /* Bottom Dock */
+    .dock-wrap {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: calc(env(safe-area-inset-bottom, 10px) + 12px);
+      padding: 0 14px;
+      z-index: 20;
+      pointer-events: none;
+    }
+    .dock {
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding: 9px 10px;
+      border-radius: 22px;
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow: 0 8px 28px rgba(100, 62, 34, 0.10);
+    }
+    .dock::-webkit-scrollbar { display: none; }
+    .pill {
+      flex: 0 0 auto;
+      border: none;
+      outline: none;
+      padding: 8px 13px;
+      border-radius: 15px;
+      background: var(--pill-bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      transition: transform 0.12s ease, background 0.18s ease, color 0.18s ease;
+    }
+    .pill:active { transform: scale(0.94); }
+    .pill.active {
+      background: var(--pill-active);
+      color: var(--pill-active-text);
+    }
+
+    /* Subtle first-time hint */
+    #hint {
+      position: fixed;
+      left: 50%;
+      top: calc(env(safe-area-inset-top, 12px) + 56px);
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: var(--sub);
+      opacity: 0.85;
+      pointer-events: none;
+      white-space: nowrap;
+      transition: opacity 0.5s ease;
+      z-index: 10;
+    }
+    #hint.hide { opacity: 0; }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <canvas id="c"></canvas>
+  </div>
+
+  <div class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <span>噜噜妹</span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnSpeech" title="开关夸夸气泡">💬</button>
+      <button class="icon-btn" id="btnTheme" title="切换背景色">🎨</button>
+    </div>
+  </div>
+
+  <div id="hint">点我摸摸头 · 按住可拖着走</div>
+  <div id="toast"></div>
+
+  <div id="typeBar">
+    <input id="typeInput" type="text" placeholder="打字给噜噜妹看，夸夸你~" autocomplete="off" />
+    <button id="typeClose">完成</button>
+  </div>
+
+  <div class="dock-wrap">
+    <div class="dock" id="dock">
+      <button class="pill active" data-act="roam">🐾 散步中</button>
+      <button class="pill" data-act="praise">✨ 夸夸我</button>
+      <button class="pill" data-act="turn">🌀 转圈圈</button>
+      <button class="pill" data-act="happy">😄 开心</button>
+      <button class="pill" data-act="love">💖 贴贴</button>
+      <button class="pill" data-act="angry">😤 傲娇</button>
+      <button class="pill" data-act="cry">🥺 委屈</button>
+      <button class="pill" data-act="sleepy">😴 困困</button>
+      <button class="pill" data-act="type">⌨️ 打字</button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  const canvas = document.getElementById('c');
+  const ctx = canvas.getContext('2d', { alpha: true });
+  const toastEl = document.getElementById('toast');
+  const hintEl = document.getElementById('hint');
+  const btnSpeech = document.getElementById('btnSpeech');
+  const btnTheme = document.getElementById('btnTheme');
+  const typeBar = document.getElementById('typeBar');
+  const typeInput = document.getElementById('typeInput');
+  const typeClose = document.getElementById('typeClose');
+  const dockEl = document.getElementById('dock');
+
+  // 12fps ultra-lightweight mobile manifest (~1.71 MB total, ~7MB RAM per sheet)
+  const SPRITES = {
+    idle:      { frames: 36, cols: 8, cell: 220, fps: 12, url: './clips/idle.webp' },
+    happy:     { frames: 36, cols: 8, cell: 220, fps: 12, url: './clips/happy.webp' },
+    surprised: { frames: 36, cols: 8, cell: 220, fps: 12, url: './clips/surprised.webp' },
+    sleepy:    { frames: 36, cols: 8, cell: 220, fps: 12, url: './clips/sleepy.webp' },
+    walk:      { frames: 15, cols: 8, cell: 220, fps: 12, url: './clips/walk.webp' },
+    walk_left: { frames: 36, cols: 8, cell: 220, fps: 12, url: './clips/walk_left.webp' },
+    turn:      { frames: 36, cols: 8, cell: 220, fps: 12, url: './clips/turn.webp' },
+    angry:     { frames: 40, cols: 8, cell: 220, fps: 12, url: './clips/angry.webp' },
+    cry:       { frames: 40, cols: 8, cell: 220, fps: 12, url: './clips/cry.webp' },
+    love:      { frames: 39, cols: 8, cell: 220, fps: 12, url: './clips/love.webp' },
+  };
+
+  // Strict LRU cache: keep at most 3 decoded sheets in RAM (~21MB peak RAM!)
+  const MAX_CACHED_SHEETS = 3;
+  const loadedSheets = new Map(); // key -> { img, ready, lastUsed }
+
+  function evictLRU(keepKeys = []) {
+    if (loadedSheets.size <= MAX_CACHED_SHEETS) return;
+    const pinned = new Set(['idle', ...keepKeys]);
+    const candidates = [];
+    for (const [k, entry] of loadedSheets.entries()) {
+      if (!pinned.has(k)) candidates.push([k, entry.lastUsed]);
+    }
+    candidates.sort((a, b) => a[1] - b[1]);
+    while (loadedSheets.size > MAX_CACHED_SHEETS && candidates.length > 0) {
+      const [evictKey] = candidates.shift();
+      const entry = loadedSheets.get(evictKey);
+      if (entry) {
+        entry.img.onload = null;
+        entry.img.onerror = null;
+        entry.img.src = ''; // Explicitly release decoded bitmap RAM in WebKit
+        loadedSheets.delete(evictKey);
+      }
+    }
+  }
+
+  function ensureSheet(key, keepKeys = []) {
+    const meta = SPRITES[key];
+    if (!meta) return null;
+    const now = performance.now();
+    const existing = loadedSheets.get(key);
+    if (existing) {
+      existing.lastUsed = now;
+      return existing.ready ? existing.img : null;
+    }
+    const img = new Image();
+    img.decoding = 'async';
+    const entry = { img, ready: false, lastUsed: now };
+    loadedSheets.set(key, entry);
+    img.onload = () => {
+      entry.ready = true;
+      entry.lastUsed = performance.now();
+      evictLRU([key, ...keepKeys]);
+    };
+    img.src = meta.url;
+    evictLRU([key, ...keepKeys]);
+    return null;
+  }
+
+  // Only preload 'idle' at startup so first paint is instant & memory stays tiny
+  ensureSheet('idle');
+
+  // 12fps mapped turn-bridge indices inside 36-frame turn.webp
+  const TURN_RIGHT_FRONT = 35;
+  const TURN_RIGHT_SIDE = 27;
+  const TURN_LEFT_FRONT = 0;
+  const TURN_LEFT_SIDE = 11;
+  const TURN_BRIDGE_FPS = 24;
+
+  const SPEED_MULT = {
+    idle: 0.96, happy: 1.05, angry: 1.08, cry: 0.96, love: 1.02,
+    surprised: 1.08, sleepy: 0.88, walk: 1.14, walk_left: 1.14, turn: 1.10,
+  };
+
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let stageW = window.innerWidth;
+  let stageH = window.innerHeight;
+  let petDrawSize = clamp(Math.round(Math.min(stageW, stageH) * 0.54), 175, 226);
+  let petX = Math.round(stageW * 0.5);
+  let petY = Math.round(stageH * 0.56);
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    stageW = window.innerWidth;
+    stageH = window.innerHeight;
+    petDrawSize = clamp(Math.round(Math.min(stageW, stageH) * 0.54), 175, 226);
+    canvas.width = Math.round(stageW * dpr);
+    canvas.height = Math.round(stageH * dpr);
+    clampPetPos();
+    updateToastPos();
+  }
+
+  function getSafeBounds() {
+    const padX = Math.round(petDrawSize * 0.38);
+    const padTop = Math.max(120, Math.round(petDrawSize * 0.52));
+    const padBot = Math.max(152, Math.round(petDrawSize * 0.56) + 74);
+    return {
+      minX: padX,
+      maxX: Math.max(padX, stageW - padX),
+      minY: padTop,
+      maxY: Math.max(padTop, stageH - padBot),
+    };
+  }
+
+  function clampPetPos() {
+    const b = getSafeBounds();
+    petX = clamp(petX, b.minX, b.maxX);
+    petY = clamp(petY, b.minY, b.maxY);
+    return b;
+  }
+
+  // ---- Personalized speech system for 媛媛 ----
+  const SPEECH_LINES = {
+    idle: [
+      '偷偷看一眼好看的媛媛~',
+      '媛媛认真的时候超迷人！',
+      '今天也乖乖陪着超棒的媛媛',
+      '媛媛真厉害，什么都能搞定！',
+      '媛媛在干嘛呀~',
+      '媛媛点点我嘛~',
+    ],
+    idleGaze: [
+      '媛媛连发呆托腮的姿势都这么好看！',
+      '媛媛的眼睛怎么这么好看，我都看入迷啦~',
+      '媛媛不笑时有气质，笑起来超甜！',
+    ],
+    happy: [
+      '好喜欢媛媛笑起来弯弯的月牙眼！',
+      '媛媛的眼睛亮晶晶的，里面藏着星星吧~',
+      '被媛媛清澈漂亮的大眼睛美到啦~',
+      '嘿嘿，媛媛摸到我啦！',
+      '媛媛今天也超级好看！',
+      '媛媛天下第一好~',
+      '媛媛最棒啦，给你鼓掌！',
+      '今天也是被媛媛治愈的一天~',
+    ],
+    angry: [
+      '哼！不理媛媛了！',
+      '媛媛别老戳人家啦',
+      '气鼓鼓.jpg',
+      '哄不好的那种，哼！',
+      '哼，媛媛自己玩去吧',
+    ],
+    cry: [
+      '呜…媛媛把我晃晕啦',
+      '媛媛轻点拎人家嘛',
+      '委屈巴巴…',
+      '媛媛怎么都不理我了',
+      '呜呜要媛媛抱抱…',
+    ],
+    love: [
+      '被媛媛清澈漂亮的大眼睛美到啦~',
+      '好喜欢媛媛笑起来弯弯的月牙眼！',
+      '跟媛媛贴贴！',
+      '媛媛真的好温柔呀~',
+      '最喜欢媛媛啦！',
+      '能陪着媛媛真是太幸福啦~',
+      '嘿嘿脸红了~',
+    ],
+    forgive: [
+      '好啦，谁让媛媛这么好看，原谅你啦~',
+      '看在媛媛哄我的份上，贴贴！',
+      '哼…媛媛天下第一好，原谅你吧~',
+    ],
+    surprised: [
+      '呀！媛媛带我起飞啦！',
+      '等等我没站稳！',
+      '哇要去哪儿呀？',
+      '吓我一跳！',
+    ],
+    sleepy: [
+      '好困呀…zzZ',
+      '吹个小泡泡…',
+      '媛媛辛苦啦，也歇会儿嘛',
+      '眼睛要闭上啦…',
+    ],
+    walk: [
+      '哇！媛媛这大长腿，走一步顶我走十步！',
+      '同样是走路，媛媛大长腿怎么就这么好看！',
+      '出去溜达一圈~',
+      '哒哒哒哒~',
+      '帮最棒的媛媛巡逻屏幕！',
+      '换个地方蹲着看媛媛',
+    ],
+    turn: [
+      '媛媛身材比例也太绝啦，行走的衣架子！',
+      '媛媛今天的穿搭品味也太好了吧！',
+      '转个圈给最可爱的媛媛看~',
+      '看我原地起飞，博媛媛一笑！',
+      '转晕啦嘻嘻，媛媛有没有开心点~',
+    ],
+    typing: [
+      '媛媛手指又细又长，敲键盘像在弹钢琴~',
+      '哇媛媛手速好快，太厉害啦！',
+      '媛媛做事好认真，真棒！',
+      '媛媛聪明又靠谱，疯狂点赞！',
+      '媛媛加油鸭，你肯定没问题的！',
+    ],
+    praiseAll: [
+      '哇！媛媛这大长腿，走一步顶我走十步！',
+      '媛媛身材比例也太绝啦，行走的衣架子！',
+      '同样是走路，媛媛大长腿怎么就这么好看！',
+      '媛媛的眼睛亮晶晶的，里面藏着星星吧~',
+      '好喜欢媛媛笑起来弯弯的月牙眼！',
+      '媛媛的眼睛怎么这么好看，我都看入迷啦~',
+      '被媛媛清澈漂亮的大眼睛美到啦~',
+      '媛媛不笑时有气质，笑起来超甜！',
+      '媛媛手指又细又长，敲键盘像在弹钢琴~',
+      '媛媛今天的穿搭品味也太好了吧！',
+      '媛媛连发呆托腮的姿势都这么好看！',
+    ],
+  };
+
+  const FIRST_TIME_SIGNATURE = {
+    walk: '哇！媛媛这大长腿，走一步顶我走十步！',
+    turn: '媛媛身材比例也太绝啦，行走的衣架子！',
+    typing: '媛媛手指又细又长，敲键盘像在弹钢琴~',
+    idleGaze: '媛媛连发呆托腮的姿势都这么好看！',
+  };
+  const firstTimeFired = new Set();
+  const speechBags = {};
+  let speechEnabled = true;
+  let lastSpontaneousSpeakAt = 0;
+  let toastTimer = null;
+
+  function pickLine(cat) {
+    const pool = SPEECH_LINES[cat];
+    if (!pool || !pool.length) return '';
+    if (FIRST_TIME_SIGNATURE[cat] && !firstTimeFired.has(cat)) {
+      firstTimeFired.add(cat);
+      return FIRST_TIME_SIGNATURE[cat];
+    }
+    if (!speechBags[cat] || !speechBags[cat].length) {
+      speechBags[cat] = [...pool];
+      for (let i = speechBags[cat].length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [speechBags[cat][i], speechBags[cat][j]] = [speechBags[cat][j], speechBags[cat][i]];
+      }
+    }
+    return speechBags[cat].pop();
+  }
+
+  function getTimeGreeting() {
+    const h = new Date().getHours();
+    if (h >= 5 && h < 11) return '早安呀媛媛，今天也要元气满满~';
+    if (h >= 11 && h < 14) return '媛媛到饭点啦，记得好好吃饭哟~';
+    if (h >= 14 && h < 19) return '下午好呀媛媛，喝口水歇会儿~';
+    if (h >= 19 && h < 23) return '晚上好呀媛媛，今天累不累呀~';
+    return '媛媛好晚啦，早点去睡觉嘛~';
+  }
+
+  function updateToastPos() {
+    const halfW = Math.max(64, (toastEl.offsetWidth || 160) * 0.5);
+    const h = Math.max(36, toastEl.offsetHeight || 40);
+    const tx = clamp(petX, halfW + 14, Math.max(halfW + 14, stageW - halfW - 14));
+    const ty = clamp(petY - petDrawSize * 0.48, h + 64, Math.max(h + 64, stageH - 120));
+    toastEl.style.left = `${Math.round(tx)}px`;
+    toastEl.style.top = `${Math.round(ty)}px`;
+  }
+
+  function showToast(msg, ms = 2600) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    updateToastPos();
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms);
+  }
+
+  function speakFor(cat, { force = false, prob = 1.0, ms = 2600 } = {}) {
+    if (!speechEnabled) return;
+    const now = Date.now();
+    if (!force) {
+      if (now - lastSpontaneousSpeakAt < 9500) return;
+      if (Math.random() > prob) return;
+      lastSpontaneousSpeakAt = now;
+    }
+    const line = pickLine(cat);
+    if (line) showToast(line, ms);
+  }
+
+  // ---- Animation State Machine ----
+  let currentState = 'idle';
+  let animTime = 0;
+  let remainingLoops = 0;
+  let idleMode = 'calm';
+  let idleCalmPhase = 0;
+  let idleCyclesUntilStretch = 3;
+
+  let autoRoam = true;
+  let walkPhase = 'none';
+  let bridgeFrame = TURN_RIGHT_FRONT;
+  let walkDurationLeft = 0;
+  let currentVx = 0;
+  let targetSpeed = 68;
+  let facingSign = 1;
+  let desiredWalkDir = 1;
+
+  let lifeClock = 0;
+  let hopY = 0;
+  let hopVy = 0;
+  let lastActionAt = Date.now();
+  let nextRoamAt = Date.now() + 3600;
+  let dragging = false;
+  let dragOffsetX = 0;
+  let dragOffsetY = 0;
+  let lastDragX = 0;
+  let shakeAccum = 0;
+  let pointerDownX = 0;
+  let pointerDownY = 0;
+  let pointerDownAt = 0;
+  let movedDuringPointer = false;
+  let tapStreak = 0;
+  let lastTapAt = 0;
+
+  function triggerState(next, loops = 1) {
+    if (next === 'walk') {
+      startWalk();
+      return;
+    }
+    if (currentState === 'walk') {
+      walkPhase = 'none';
+      currentVx = 0;
+    }
+    ensureSheet(next, [currentState]);
+    currentState = next;
+    animTime = 0;
+    remainingLoops = loops;
+    facingSign = 1;
+    lastActionAt = Date.now();
+  }
+
+  function startWalk(dir = null) {
+    const b = getSafeBounds();
+    if (dir === null) {
+      if (petX < b.minX + 60) dir = 1;
+      else if (petX > b.maxX - 60) dir = -1;
+      else dir = Math.random() < 0.5 ? 1 : -1;
+    }
+    desiredWalkDir = dir;
+    facingSign = dir;
+    const walkKey = dir < 0 ? 'walk_left' : 'walk';
+    ensureSheet('turn', [walkKey]);
+    ensureSheet(walkKey, ['turn']);
+    currentState = 'walk';
+    walkPhase = 'enter';
+    bridgeFrame = dir > 0 ? TURN_RIGHT_FRONT : TURN_LEFT_FRONT;
+    walkDurationLeft = 2.6 + Math.random() * 2.2;
+    targetSpeed = 62 + Math.random() * 22;
+    animTime = 0;
+    lastActionAt = Date.now();
+    speakFor('walk', { prob: 0.72, ms: 2800 });
+  }
+
+  function stopWalkSmoothly() {
+    if (currentState !== 'walk') return;
+    if (walkPhase === 'cruise' || walkPhase === 'enter') {
+      walkPhase = 'exit';
+      bridgeFrame = facingSign > 0 ? TURN_RIGHT_SIDE : TURN_LEFT_SIDE;
+    }
+  }
+
+  function stepState(dt) {
+    lifeClock += dt;
+
+    // Hop spring physics
+    if (hopY !== 0 || hopVy !== 0) {
+      hopVy += 1200 * dt;
+      hopY += hopVy * dt;
+      if (hopY > 0) {
+        hopY = 0;
+        hopVy = 0;
+      }
+    }
+
+    if (dragging) {
+      currentVx = 0;
+      return;
+    }
+
+    if (currentState === 'walk') {
+      const b = getSafeBounds();
+      if (walkPhase === 'enter') {
+        const target = facingSign > 0 ? TURN_RIGHT_SIDE : TURN_LEFT_SIDE;
+        const step = TURN_BRIDGE_FPS * dt;
+        bridgeFrame = facingSign > 0 ? Math.max(target, bridgeFrame - step) : Math.min(target, bridgeFrame + step);
+        if (Math.abs(bridgeFrame - target) < 0.25) {
+          walkPhase = 'cruise';
+          animTime = 0;
+        }
+      } else if (walkPhase === 'cruise') {
+        const walkKey = facingSign < 0 ? 'walk_left' : 'walk';
+        const meta = SPRITES[walkKey];
+        animTime += dt * SPEED_MULT[walkKey];
+        currentVx = lerp(currentVx, facingSign * targetSpeed, Math.min(1, dt * 8));
+        petX += currentVx * dt;
+        walkDurationLeft -= dt;
+
+        if (petX <= b.minX + 4 && facingSign < 0) {
+          petX = b.minX + 4;
+          desiredWalkDir = 1;
+          walkPhase = 'turn_to_front';
+          bridgeFrame = TURN_LEFT_SIDE;
+        } else if (petX >= b.maxX - 4 && facingSign > 0) {
+          petX = b.maxX - 4;
+          desiredWalkDir = -1;
+          walkPhase = 'turn_to_front';
+          bridgeFrame = TURN_RIGHT_SIDE;
+        } else if (walkDurationLeft <= 0) {
+          stopWalkSmoothly();
+        }
+      } else if (walkPhase === 'turn_to_front') {
+        currentVx = lerp(currentVx, 0, Math.min(1, dt * 12));
+        const target = facingSign > 0 ? TURN_RIGHT_FRONT : TURN_LEFT_FRONT;
+        const step = TURN_BRIDGE_FPS * dt;
+        bridgeFrame = facingSign > 0 ? Math.min(target, bridgeFrame + step) : Math.max(target, bridgeFrame - step);
+        if (Math.abs(bridgeFrame - target) < 0.25) {
+          facingSign = desiredWalkDir;
+          ensureSheet(facingSign < 0 ? 'walk_left' : 'walk', ['turn']);
+          walkPhase = 'turn_to_side';
+          bridgeFrame = facingSign > 0 ? TURN_RIGHT_FRONT : TURN_LEFT_FRONT;
+        }
+      } else if (walkPhase === 'turn_to_side') {
+        const target = facingSign > 0 ? TURN_RIGHT_SIDE : TURN_LEFT_SIDE;
+        const step = TURN_BRIDGE_FPS * dt;
+        bridgeFrame = facingSign > 0 ? Math.max(target, bridgeFrame - step) : Math.min(target, bridgeFrame + step);
+        if (Math.abs(bridgeFrame - target) < 0.25) {
+          walkPhase = 'cruise';
+          animTime = 0;
+        }
+      } else if (walkPhase === 'exit') {
+        currentVx = lerp(currentVx, 0, Math.min(1, dt * 12));
+        const target = facingSign > 0 ? TURN_RIGHT_FRONT : TURN_LEFT_FRONT;
+        const step = TURN_BRIDGE_FPS * dt;
+        bridgeFrame = facingSign > 0 ? Math.min(target, bridgeFrame + step) : Math.max(target, bridgeFrame - step);
+        if (Math.abs(bridgeFrame - target) < 0.25) {
+          currentState = 'idle';
+          walkPhase = 'none';
+          currentVx = 0;
+          facingSign = 1;
+          animTime = 0;
+          nextRoamAt = Date.now() + 4500 + Math.random() * 4500;
+        }
+      }
+      clampPetPos();
+      return;
+    }
+
+    if (currentState === 'idle') {
+      if (idleMode === 'calm') {
+        idleCalmPhase += dt * 1.15;
+        if (idleCalmPhase >= Math.PI * 2) {
+          idleCalmPhase -= Math.PI * 2;
+          idleCyclesUntilStretch--;
+          if (idleCyclesUntilStretch <= 0) {
+            idleMode = 'stretch';
+            animTime = 0;
+          }
+        }
+      } else {
+        const meta = SPRITES.idle;
+        animTime += dt * SPEED_MULT.idle;
+        if (animTime >= meta.frames / meta.fps) {
+          idleMode = 'calm';
+          idleCalmPhase = 0;
+          idleCyclesUntilStretch = 2 + Math.floor(Math.random() * 3);
+        }
+      }
+
+      const now = Date.now();
+      const idleSec = (now - lastActionAt) / 1000;
+      if (idleSec >= 8 && Math.random() < dt * 0.16) {
+        speakFor('idleGaze', { prob: 0.9, ms: 2800 });
+      } else if (idleSec >= 5 && Math.random() < dt * 0.08) {
+        speakFor('idle', { prob: 0.7, ms: 2400 });
+      }
+      if (autoRoam && now >= nextRoamAt) {
+        startWalk();
+      }
+      return;
+    }
+
+    // One-shot / N-loop emotes finish cleanly at neutral frame -> back to idle
+    const meta = SPRITES[currentState];
+    animTime += dt * (SPEED_MULT[currentState] || 1);
+    const clipDur = meta.frames / meta.fps;
+    if (animTime >= clipDur) {
+      remainingLoops--;
+      if (remainingLoops <= 0) {
+        currentState = 'idle';
+        idleMode = 'calm';
+        idleCalmPhase = 0;
+        animTime = 0;
+        nextRoamAt = Date.now() + 4200 + Math.random() * 3800;
+      } else {
+        animTime -= clipDur;
+      }
+    }
+  }
+
+  function resolveFrame() {
+    if (currentState === 'walk') {
+      if (walkPhase === 'cruise') {
+        const key = facingSign < 0 ? 'walk_left' : 'walk';
+        const meta = SPRITES[key];
+        const idx = Math.floor(animTime * meta.fps) % meta.frames;
+        return { key, idx };
+      }
+      return { key: 'turn', idx: clamp(Math.round(bridgeFrame), 0, SPRITES.turn.frames - 1) };
+    }
+    if (currentState === 'idle') {
+      if (idleMode === 'calm') {
+        const t = (1 - Math.cos(idleCalmPhase)) * 0.5;
+        return { key: 'idle', idx: Math.round(t * 6) };
+      }
+      const meta = SPRITES.idle;
+      return { key: 'idle', idx: clamp(Math.floor(animTime * meta.fps), 0, meta.frames - 1) };
+    }
+    const meta = SPRITES[currentState];
+    return { key: currentState, idx: clamp(Math.floor(animTime * meta.fps), 0, meta.frames - 1) };
+  }
+
+  function render() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, stageW, stageH);
+
+    // Soft grounded shadow
+    const liftFactor = dragging ? 0.65 : clamp(1 - Math.abs(hopY) / 140, 0.55, 1);
+    const shadowY = petY + petDrawSize * 0.41;
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(petX, shadowY, petDrawSize * 0.27 * liftFactor, petDrawSize * 0.055 * liftFactor, 0, 0, Math.PI * 2);
+    ctx.fillStyle = document.body.classList.contains('theme-night')
+      ? `rgba(0, 0, 0, ${0.38 * liftFactor})`
+      : `rgba(148, 96, 58, ${0.14 * liftFactor})`;
+    ctx.fill();
+    ctx.restore();
+
+    let { key, idx } = resolveFrame();
+    let img = ensureSheet(key, [currentState]);
+    if (!img) {
+      // Fallback to idle frame 0 while new sheet decodes (<120ms)
+      key = 'idle';
+      idx = 0;
+      img = ensureSheet('idle');
+    }
+    if (!img) return;
+
+    const meta = SPRITES[key];
+    const col = idx % meta.cols;
+    const row = Math.floor(idx / meta.cols);
+    const breath = currentState === 'idle' ? Math.sin(lifeClock * 2.1) * 1.6 : 0;
+    const dragTilt = dragging ? clamp(currentVx * 0.002, -0.14, 0.14) : 0;
+    const drawY = petY + hopY + breath;
+
+    ctx.save();
+    ctx.translate(petX, drawY);
+    if (dragTilt) ctx.rotate(dragTilt);
+    ctx.drawImage(
+      img,
+      col * meta.cell, row * meta.cell, meta.cell, meta.cell,
+      -petDrawSize * 0.5, -petDrawSize * 0.5, petDrawSize, petDrawSize
+    );
+    ctx.restore();
+
+    if (toastEl.classList.contains('show')) updateToastPos();
+  }
+
+  // ---- Pointer / Touch Interaction ----
+  function isHitPet(x, y) {
+    const hw = petDrawSize * 0.42;
+    const hh = petDrawSize * 0.46;
+    return Math.abs(x - petX) <= hw && Math.abs(y - petY) <= hh;
+  }
+
+  canvas.addEventListener('pointerdown', (e) => {
+    if (!isHitPet(e.clientX, e.clientY)) return;
+    hintEl.classList.add('hide');
+    canvas.setPointerCapture(e.pointerId);
+    dragging = true;
+    movedDuringPointer = false;
+    pointerDownX = e.clientX;
+    pointerDownY = e.clientY;
+    pointerDownAt = Date.now();
+    dragOffsetX = petX - e.clientX;
+    dragOffsetY = petY - e.clientY;
+    lastDragX = e.clientX;
+    shakeAccum = 0;
+  });
+
+  canvas.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const dx = e.clientX - pointerDownX;
+    const dy = e.clientY - pointerDownY;
+    if (!movedDuringPointer && Math.hypot(dx, dy) > 8) {
+      movedDuringPointer = true;
+      triggerState('surprised', 1);
+      speakFor('surprised', { force: true, ms: 2000 });
+    }
+    if (movedDuringPointer) {
+      const stepDx = e.clientX - lastDragX;
+      lastDragX = e.clientX;
+      currentVx = stepDx * 14;
+      shakeAccum += Math.abs(stepDx);
+      petX = e.clientX + dragOffsetX;
+      petY = e.clientY + dragOffsetY;
+      clampPetPos();
+      if (shakeAccum > 260) {
+        shakeAccum = 0;
+        triggerState('cry', 1);
+        speakFor('cry', { force: true, ms: 2500 });
+      }
+    }
+  });
+
+  function onPointerEnd() {
+    if (!dragging) return;
+    dragging = false;
+    currentVx = 0;
+    if (movedDuringPointer) {
+      hopVy = -260;
+      nextRoamAt = Date.now() + 4500;
+      return;
+    }
+
+    // Tap!
+    const now = Date.now();
+    if (now - lastTapAt < 900) tapStreak++;
+    else tapStreak = 1;
+    lastTapAt = now;
+    hopVy = -220;
+
+    if (currentState === 'angry') {
+      triggerState('love', 1);
+      speakFor('forgive', { force: true, ms: 2700 });
+      tapStreak = 0;
+      return;
+    }
+    if (tapStreak >= 4) {
+      tapStreak = 0;
+      triggerState('angry', 1);
+      speakFor('angry', { force: true, ms: 2600 });
+      return;
+    }
+    const next = Math.random() < 0.55 ? 'happy' : 'love';
+    triggerState(next, 1);
+    speakFor(next, { force: true, ms: 2700 });
+  }
+
+  canvas.addEventListener('pointerup', onPointerEnd);
+  canvas.addEventListener('pointercancel', onPointerEnd);
+
+  // ---- Dock & Topbar Controls ----
+  const roamPill = dockEl.querySelector('[data-act="roam"]');
+  dockEl.addEventListener('click', (e) => {
+    const btn = e.target.closest('.pill');
+    if (!btn) return;
+    hintEl.classList.add('hide');
+    const act = btn.dataset.act;
+    if (act === 'roam') {
+      autoRoam = !autoRoam;
+      roamPill.classList.toggle('active', autoRoam);
+      roamPill.textContent = autoRoam ? '🐾 散步中' : '🐾 已停下';
+      if (autoRoam) startWalk();
+      else stopWalkSmoothly();
+      return;
+    }
+    if (act === 'praise') {
+      const next = Math.random() < 0.5 ? 'love' : 'happy';
+      triggerState(next, 1);
+      hopVy = -230;
+      speakFor('praiseAll', { force: true, ms: 3000 });
+      return;
+    }
+    if (act === 'type') {
+      typeBar.classList.toggle('open');
+      if (typeBar.classList.contains('open')) {
+        setTimeout(() => typeInput.focus(), 60);
+      }
+      return;
+    }
+    triggerState(act, 1);
+    hopVy = -180;
+    speakFor(act, { force: true, ms: 2700 });
+  });
+
+  // Mobile typing interaction
+  let lastTypingReactAt = 0;
+  typeInput.addEventListener('input', () => {
+    const now = Date.now();
+    if (now - lastTypingReactAt < 1800) return;
+    lastTypingReactAt = now;
+    if (currentState !== 'happy' && currentState !== 'love') {
+      triggerState('happy', 1);
+    }
+    hopVy = -160;
+    speakFor('typing', { force: true, ms: 2800 });
+  });
+  typeClose.addEventListener('click', () => {
+    typeInput.blur();
+    typeInput.value = '';
+    typeBar.classList.remove('open');
+  });
+
+  // Speech toggle
+  btnSpeech.addEventListener('click', () => {
+    speechEnabled = !speechEnabled;
+    btnSpeech.style.opacity = speechEnabled ? '1' : '0.45';
+    if (!speechEnabled) toastEl.classList.remove('show');
+    else showToast('夸夸气泡开启啦，媛媛~', 1800);
+  });
+
+  // Theme switcher (Cream / Soft Pink / Night Dark)
+  const themes = ['', 'theme-pink', 'theme-night'];
+  const themeColors = ['#FFF6EC', '#FFF5F8', '#1A1F2E'];
+  let themeIdx = 0;
+  const metaTheme = document.getElementById('metaTheme');
+  btnTheme.addEventListener('click', () => {
+    themeIdx = (themeIdx + 1) % themes.length;
+    document.body.className = themes[themeIdx];
+    metaTheme.setAttribute('content', themeColors[themeIdx]);
+  });
+
+  // ---- Main Loop (pauses automatically when backgrounded to save iPhone battery & RAM) ----
+  let rafId = null;
+  let lastT = performance.now();
+
+  function tick(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000);
+    lastT = now;
+    stepState(dt);
+    render();
+    rafId = requestAnimationFrame(tick);
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+    } else if (!rafId) {
+      lastT = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+
+  window.addEventListener('resize', resize);
+  resize();
+  rafId = requestAnimationFrame(tick);
+
+  // Warm greeting on open
+  setTimeout(() => {
+    if (speechEnabled) showToast(getTimeGreeting(), 3200);
+  }, 550);
+})();
+</script>
+</body>
+</html>
